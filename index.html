@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Templo dos Mil Destinos</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --panel-bg: #111118;
+            --text: #d4c5a9;
+            --text-bright: #f0e6d3;
+            --gold: #c9a050;
+            --gold-light: #e0c878;
+            --accent: #7a5c38;
+            --btn-a: #1a3a2a;
+            --btn-a-hover: #2a5a3a;
+            --btn-a-border: #3a7a4a;
+            --btn-b: #2a1a2a;
+            --btn-b-hover: #4a2a4a;
+            --btn-b-border: #7a4a7a;
+            --progress-bg: #1a1a25;
+            --progress-fill: #c9a050;
+            --glow: 0 0 30px rgba(200, 160, 80, 0.15);
+            --font-main: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+            --font-mono: 'Courier New', 'Consolas', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 70%),
+                radial-gradient(circle at 20% 30%, rgba(180, 140, 60, 0.04) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(140, 100, 180, 0.03) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-main);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.7;
+            letter-spacing: 0.02em;
+        }
+
+        .game-container {
+            background: var(--panel-bg);
+            border: 1px solid #2a2a35;
+            border-radius: 16px;
+            max-width: 720px;
+            width: 100%;
+            padding: 40px 36px;
+            box-shadow: var(--glow), 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.6;
+        }
+
+        .game-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200, 160, 80, 0.3), transparent);
+        }
+
+        /* TITLE AREA */
+        .title-area {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .game-title {
+            font-size: 2.2em;
+            color: var(--gold-light);
+            text-shadow: 0 0 40px rgba(200, 160, 80, 0.4), 0 2px 4px rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.06em;
+            margin-bottom: 4px;
+            font-weight: normal;
+            line-height: 1.2;
+        }
+
+        .game-subtitle {
+            font-size: 0.85em;
+            color: #8a7a60;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        /* PROGRESS BAR */
+        .progress-container {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-label {
+            font-size: 0.75em;
+            color: #6a5a40;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            font-family: var(--font-mono);
+        }
+
+        .progress-bar-outer {
+            flex: 1;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #7a5c38, var(--gold), #7a5c38);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-number {
+            font-size: 0.8em;
+            color: var(--gold);
+            font-family: var(--font-mono);
+            font-weight: bold;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* STORY TEXT AREA */
+        .story-area {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #1f1f2a;
+            border-radius: 10px;
+            padding: 24px 22px;
+            margin-bottom: 24px;
+            min-height: 120px;
+            position: relative;
+            font-size: 1.05em;
+            line-height: 1.8;
+            color: #c8bba0;
+            transition: all 0.3s ease;
+        }
+
+        .story-area .stage-number {
+            font-family: var(--font-mono);
+            font-size: 0.7em;
+            color: #5a4a30;
+            letter-spacing: 0.15em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .story-area p {
+            margin: 0;
+            animation: fadeInText 0.5s ease;
+        }
+
+        @keyframes fadeInText {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CHOICES */
+        .choices-area {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .choice-btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 16px 20px;
+            font-family: var(--font-main);
+            font-size: 0.95em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+            letter-spacing: 0.03em;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background: transparent;
+            color: var(--text);
+            line-height: 1.4;
+        }
+
+        .choice-btn.choice-a {
+            border-color: var(--btn-a-border);
+            background: var(--btn-a);
+        }
+        .choice-btn.choice-a:hover {
+            background: var(--btn-a-hover);
+            border-color: #5aaa6a;
+            box-shadow: 0 0 25px rgba(60, 140, 80, 0.25);
+            transform: translateY(-2px);
+            color: #d0f0d0;
+        }
+
+        .choice-btn.choice-b {
+            border-color: var(--btn-b-border);
+            background: var(--btn-b);
+        }
+        .choice-btn.choice-b:hover {
+            background: var(--btn-b-hover);
+            border-color: #aa6aaa;
+            box-shadow: 0 0 25px rgba(140, 60, 140, 0.25);
+            transform: translateY(-2px);
+            color: #f0d0f0;
+        }
+
+        .choice-btn .choice-icon {
+            display: block;
+            font-size: 0.7em;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+
+        .choice-btn .choice-label {
+            font-size: 1em;
+        }
+
+        /* FINAL SCREEN */
+        .final-screen {
+            text-align: center;
+        }
+
+        .final-number {
+            font-family: var(--font-mono);
+            font-size: 4em;
+            color: var(--gold-light);
+            text-shadow: 0 0 60px rgba(200, 160, 80, 0.6);
+            letter-spacing: 0.05em;
+            margin: 16px 0;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%,
+            100% {
+                text-shadow: 0 0 40px rgba(200, 160, 80, 0.4);
+            }
+            50% {
+                text-shadow: 0 0 80px rgba(240, 200, 100, 0.8);
+            }
+        }
+
+        .final-subtitle {
+            font-size: 0.8em;
+            color: #6a5a40;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .final-code {
+            font-family: var(--font-mono);
+            font-size: 0.9em;
+            color: #8a7a60;
+            margin-bottom: 20px;
+            letter-spacing: 0.3em;
+        }
+
+        .final-text {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid #2a2a35;
+            border-radius: 10px;
+            padding: 24px;
+            margin: 20px 0;
+            text-align: left;
+            font-size: 1em;
+            line-height: 1.9;
+            color: #c8bba0;
+        }
+
+        .final-text p {
+            margin-bottom: 14px;
+        }
+        .final-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .final-choices-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+
+        .final-choice-tag {
+            background: #1a1a25;
+            border: 1px solid #2a2a35;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.75em;
+            font-family: var(--font-mono);
+            color: #9a8a6a;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-restart {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 36px;
+            font-family: var(--font-main);
+            font-size: 1em;
+            letter-spacing: 0.05em;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold-light);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .btn-restart:hover {
+            background: rgba(200, 160, 80, 0.1);
+            box-shadow: 0 0 30px rgba(200, 160, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .discovered-count {
+            margin-top: 12px;
+            font-size: 0.75em;
+            color: #5a4a30;
+            font-family: var(--font-mono);
+            letter-spacing: 0.06em;
+        }
+
+        /* NAME INPUT */
+        .name-input-area {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .name-input-area input {
+            background: #1a1a25;
+            border: 2px solid #3a3a45;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-family: var(--font-main);
+            font-size: 1.1em;
+            color: var(--text-bright);
+            text-align: center;
+            letter-spacing: 0.04em;
+            width: 260px;
+            max-width: 90%;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .name-input-area input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(200, 160, 80, 0.2);
+        }
+        .name-input-area .btn-start {
+            display: block;
+            margin: 16px auto 0;
+            padding: 14px 40px;
+            font-family: var(--font-main);
+            font-size: 1.1em;
+            letter-spacing: 0.06em;
+            background: linear-gradient(135deg, #3a2a10, #5a4020);
+            border: 2px solid var(--gold);
+            color: var(--gold-light);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+        .btn-start:hover {
+            background: linear-gradient(135deg, #5a4020, #7a5528);
+            box-shadow: 0 0 35px rgba(200, 160, 80, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 24px 16px;
+                border-radius: 10px;
+            }
+            .game-title {
+                font-size: 1.5em;
+            }
+            .choices-area {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .choice-btn {
+                min-width: auto;
+                padding: 14px 16px;
+                font-size: 0.9em;
+            }
+            .final-number {
+                font-size: 2.8em;
+            }
+            .story-area {
+                padding: 16px 14px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- Dynamic content rendered by JS -->
+    </div>
+
+    <script>
+        (function() {
+            // ==================== GAME STATE ====================
+            const TOTAL_STAGES = 10;
+            const TOTAL_ENDINGS = Math.pow(2, TOTAL_STAGES); // 1024
+
+            let playerName = '';
+            let currentStage = 0; // 0 = intro/name input, 1-10 = stages, 11 = final
+            let choices = []; // array of 10 numbers (0 or 1)
+
+            // ==================== STAGE DATA ====================
+            // Each stage: narrative text shown during the game, and the two option labels
+            const stageData = [{
+                title: 'A Entrada do Templo',
+                text: 'Após anos de busca, você finalmente encontra o lendário Templo dos Mil Destinos. Sua fachada imponente exibe duas portas distintas. Uma emana uma luz azul fria; a outra, um brilho dourado e quente. Qual porta você escolhe atravessar?',
+                optionA: '🟦 Porta da Esquerda — Luz azul etérea',
+                optionB: '🟨 Porta da Direita — Brilho dourado acolhedor'
+            }, {
+                title: 'O Encontro Sombrio',
+                text: 'Dentro do templo, uma figura encapuzada surge das sombras. Seus olhos brilham com um lampejo misterioso. Ela estende a mão e oferece orientação. Você confia nesse estranho ou segue seu próprio caminho?',
+                optionA: '🤝 Confiar na figura — Aceitar a orientação',
+                optionB: '🚶 Ignorar a figura — Seguir sozinho'
+            }, {
+                title: 'A Câmara dos Artefatos',
+                text: 'Você chega a uma câmara repleta de relíquias. Sobre pedestais, destacam-se dois itens: uma espada forjada em aço estelar e um amuleto que pulsa com energia protetora. Qual você escolhe?',
+                optionA: '⚔️ Empunhar a Espada — Força ancestral',
+                optionB: '📿 Colocar o Amuleto — Proteção mística'
+            }, {
+                title: 'A Travessia Perigosa',
+                text: 'Um abismo profundo bloqueia seu caminho. Há duas formas de prosseguir: uma ponte de cordas que balança sobre o vazio ou um túnel escuro que serpenteia por baixo da terra. Qual rota você toma?',
+                optionA: '🌉 Atravessar a Ponte — Rota direta e arriscada',
+                optionB: '🕳️ Entrar no Túnel — Caminho seguro e sombrio'
+            }, {
+                title: 'A Biblioteca do Conhecimento',
+                text: 'Você encontra uma biblioteca empoeirada. No centro, um grimório antigo emana uma aura poderosa, mas suas páginas parecem conter tanto sabedoria quanto perigo. O que você faz?',
+                optionA: '📖 Ler o Grimório — Absorver conhecimento',
+                optionB: '🔥 Destruir o Livro — Eliminar a energia maligna'
+            }, {
+                title: 'A Criatura Aprisionada',
+                text: 'Em uma alcova, uma criatura alada e ferida está presa em uma armadilha de espinhos mágicos. Seus olhos suplicam por ajuda. O tempo urge — você para para libertá-la?',
+                optionA: '🕊️ Salvar a Criatura — Libertá-la com compaixão',
+                optionB: '⏩ Seguir em Frente — O templo não espera'
+            }, {
+                title: 'A Fonte Sagrada',
+                text: 'Uma fonte de água cristalina brilha no centro de uma câmara silenciosa. A superfície reflete não seu rosto, mas possibilidades infinitas. Você bebe dessa água?',
+                optionA: '💧 Beber da Fonte — Restaurar a vitalidade',
+                optionB: '🚫 Não Beber — Manter-se cauteloso'
+            }, {
+                title: 'O Guardião de Pedra',
+                text: 'Uma estátua colossal ganha vida e bloqueia a passagem. Seus olhos de rubi o encaram, aguardando. Você enfrenta o guardião em combate ou tenta negociar com ele?',
+                optionA: '🗡️ Enfrentar o Guardião — Provar sua coragem',
+                optionB: '💬 Negociar com o Guardião — Usar sabedoria'
+            }, {
+                title: 'O Cristal do Poder',
+                text: 'No coração do templo, um cristal imenso flutua, pulsando com uma luz hipnótica. Ele contém a essência de todos os destinos. Você o toca para receber visões ou o quebra para encerrar o ciclo?',
+                optionA: '✨ Tocar o Cristal — Receber as visões',
+                optionB: '💥 Quebrar o Cristal — Romper o ciclo eterno'
+            }, {
+                title: 'A Câmara Final',
+                text: 'Você chega à câmara mais profunda. Um sarcófago ornamentado repousa no centro, selado por runas antigas. O ar vibra com poder indescritível. Você abre o sarcófago ou o deixa intocado?',
+                optionA: '🔓 Abrir o Sarcófago — Revelar o tesouro supremo',
+                optionB: '🔒 Deixar Fechado — O verdadeiro tesouro é a jornada'
+            }];
+
+            // ==================== FINAL FRAGMENTS ====================
+            // Each choice contributes one fragment to the final narrative text
+            const finalFragments = [
+                // Stage 1: Porta
+                [
+                    'Você empurrou a porta da esquerda, adentrando um corredor banhado por uma luz azul etérea. O ar frio carregava o peso de milênios de magia ancestral, e cada passo ecoava como um sussurro do passado.',
+                    'Você abriu a porta da direita, descendo uma escadaria iluminada por tochas douradas. Um calor reconfortante o envolveu, como se o próprio templo o acolhesse em seu seio.'
+                ],
+                // Stage 2: Estranho
+                [
+                    'Ao confiar na figura encapuzada, ela revelou-se uma guardiã dos segredos do templo. Com palavras medidas, compartilhou conhecimentos que iluminaram seu caminho e afastaram perigos ocultos.',
+                    'Ignorando a figura misteriosa, você seguiu confiando apenas em seus instintos. A solidão da escolha pesou, mas também fortaleceu sua determinação de forjar o próprio destino.'
+                ],
+                // Stage 3: Artefato
+                [
+                    'Com a espada estelar em punho, você sentiu uma força ancestral percorrer seu corpo. Cada lâmina de luz que emanava da arma era uma promessa de vitória sobre as trevas.',
+                    'O amuleto cintilante repousou sobre seu peito, e uma esfera de proteção invisível o envolveu. Nenhum mal poderia tocá-lo enquanto aquela joia pulsasse em sintonia com seu coração.'
+                ],
+                // Stage 4: Travessia
+                [
+                    'Você atravessou a ponte de cordas sobre o abismo insondável. Cada rangido das fibras testou sua coragem, mas a visão do outro lado — a continuidade da jornada — justificou o risco.',
+                    'Rastejando pelo túnel subterrâneo, você evitou os perigos do abismo. A escuridão era absoluta, mas o som de sua própria respiração o guiou com segurança até a saída.'
+                ],
+                // Stage 5: Livro
+                [
+                    'Ao ler o grimório antigo, sua mente se expandiu com conhecimentos arcanos. Você compreendeu a linguagem esquecida do templo e vislumbrou os fios que tecem o destino.',
+                    'Você destruiu o livro de capa negra, e uma onda de energia libertadora percorreu o templo. As almas aprisionadas em suas páginas foram finalmente libertas, e uma bênção silenciosa pairou no ar.'
+                ],
+                // Stage 6: Criatura
+                [
+                    'Libertando a criatura alada da armadilha, você recebeu em troca uma bênção de gratidão. Suas asas curaram-se num instante, e ela partiu deixando uma pena que brilhava como esperança.',
+                    'Você seguiu em frente, deixando a criatura para trás. O coração pesou, mas o templo não perdoa hesitações. Ainda assim, uma sombra de arrependimento o acompanhou dali em diante.'
+                ],
+                // Stage 7: Fonte
+                [
+                    'Bebendo da fonte sagrada, sua vitalidade foi completamente restaurada. A água tinha gosto de memórias futuras, e por um instante você vislumbrou todas as versões de si mesmo.',
+                    'Você resistiu à tentação da fonte, temendo que fosse uma armadilha. Sua cautela o manteve são e salvo, mas uma parte de você sempre se perguntará o que aquela água revelaria.'
+                ],
+                // Stage 8: Guardião
+                [
+                    'Enfrentando o guardião de pedra em combate, você provou sua coragem com cada golpe. A estátua, impressionada, cedeu passagem e curvou-se em respeito ao seu espírito indomável.',
+                    'Com palavras de sabedoria, você acalmou o guardião. Ele reconheceu em você um coração nobre e afastou-se, revelando a passagem com um gesto solene de respeito.'
+                ],
+                // Stage 9: Cristal
+                [
+                    'Ao tocar o cristal pulsante, visões de todos os futuros possíveis inundaram sua mente. Você viu os 1024 destinos entrelaçados e compreendeu a beleza da infinita possibilidade.',
+                    'Você quebrou o cristal com determinação, interrompendo o ciclo eterno do templo. O estrondo reverberou por todas as câmaras, e uma nova era de liberdade começou para aquele lugar.'
+                ],
+                // Stage 10: Sarcófago
+                [
+                    'Abrindo o sarcófago, você encontrou o tesouro supremo: não ouro ou joias, mas a verdade sobre sua própria alma. O templo reconheceu você como seu mestre, e seu destino foi selado com glória.',
+                    'Deixando o sarcófago fechado, você sorriu. Compreendeu que o verdadeiro tesouro era a jornada — cada escolha, cada desafio, cada momento. Em paz, você deixou o templo, completo.'
+                ]
+            ];
+
+            // ==================== DOM REFERENCE ====================
+            const container = document.getElementById('gameContainer');
+
+            // ==================== LOCAL STORAGE FOR DISCOVERED ENDINGS ====================
+            function getDiscoveredEndings() {
+                try {
+                    const data = localStorage.getItem('templo_mil_destinos_discovered');
+                    if (data) {
+                        const arr = JSON.parse(data);
+                        return new Set(arr);
+                    }
+                } catch (e) {
+                    // ignore
+                }
+                return new Set();
+            }
+
+            function addDiscoveredEnding(endingNumber) {
+                const discovered = getDiscoveredEndings();
+                discovered.add(endingNumber);
+                try {
+                    localStorage.setItem('templo_mil_destinos_discovered', JSON.stringify([...discovered]));
+                } catch (e) {
+                    // ignore storage full
+                }
+                return discovered.size;
+            }
+
+            function getDiscoveredCount() {
+                return getDiscoveredEndings().size;
+            }
+
+            // ==================== RENDER FUNCTIONS ====================
+            function renderIntro() {
+                const discoveredCount = getDiscoveredCount();
+                container.innerHTML = `
+                    <div class="title-area">
+                        <h1 class="game-title">O Templo dos<br>Mil Destinos</h1>
+                        <p class="game-subtitle">Uma jornada de 10 escolhas · 1.024 finais possíveis</p>
+                    </div>
+                    <div class="story-area">
+                        <p>Bem-vindo, aventureiro. Este é um lugar onde cada decisão tece um fio diferente no tear do destino. Você enfrentará <strong>10 encruzilhadas</strong>, e cada uma delas mudará para sempre o seu final. No total, <strong>1.024 destinos</strong> aguardam por você.</p>
+                        <p style="margin-top:10px;">As escolhas são suas. A história é sua. O final... bem, existem mil deles.</p>
+                    </div>
+                    <div class="name-input-area">
+                        <label for="playerNameInput" style="display:block;margin-bottom:6px;color:#9a8a6a;letter-spacing:0.06em;">DIGA O SEU NOME, EXPLORADOR:</label>
+                        <input type="text" id="playerNameInput" placeholder="Seu nome..." maxlength="30" autocomplete="off">
+                        <button class="btn-start" id="btnStart">Iniciar a Jornada</button>
+                    </div>
+                    ${discoveredCount > 0 ? `<p class="discovered-count">🗺️ Finais descobertos por você: <strong>${discoveredCount}</strong> de 1.024</p>` : ''}
+                `;
+
+                // Focus input
+                setTimeout(() => {
+                    const input = document.getElementById('playerNameInput');
+                    if (input) input.focus();
+                }, 200);
+
+                // Event listeners
+                document.getElementById('btnStart').addEventListener('click', startGame);
+                document.getElementById('playerNameInput').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') startGame();
+                });
+            }
+
+            function startGame() {
+                const input = document.getElementById('playerNameInput');
+                const name = input.value.trim();
+                if (!name) {
+                    input.style.borderColor = '#aa4444';
+                    input.style.boxShadow = '0 0 15px rgba(200,60,60,0.4)';
+                    input.focus();
+                    setTimeout(() => {
+                        input.style.borderColor = '#3a3a45';
+                        input.style.boxShadow = 'none';
+                    }, 800);
+                    return;
+                }
+                playerName = name;
+                currentStage = 1;
+                choices = [];
+                renderStage();
+            }
+
+            function renderStage() {
+                if (currentStage >= 1 && currentStage <= TOTAL_STAGES) {
+                    const stageIndex = currentStage - 1;
+                    const stage = stageData[stageIndex];
+                    const progressPercent = Math.round((stageIndex / TOTAL_STAGES) * 100);
+
+                    container.innerHTML = `
+                        <div class="title-area">
+                            <h1 class="game-title" style="font-size:1.5em;">O Templo dos Mil Destinos</h1>
+                        </div>
+                        <div class="progress-container">
+                            <span class="progress-label">Jornada</span>
+                            <div class="progress-bar-outer">
+                                <div class="progress-bar-inner" style="width:${progressPercent}%;"></div>
+                            </div>
+                            <span class="progress-number">${currentStage}/${TOTAL_STAGES}</span>
+                        </div>
+                        <div class="story-area">
+                            <span class="stage-number">ETAPA ${currentStage} — ${stage.title.toUpperCase()}</span>
+                            <p>${stage.text}</p>
+                        </div>
+                        <div class="choices-area">
+                            <button class="choice-btn choice-a" data-choice="0">
+                                <span class="choice-icon">Escolha A</span>
+                                <span class="choice-label">${stage.optionA}</span>
+                            </button>
+                            <button class="choice-btn choice-b" data-choice="1">
+                                <span class="choice-icon">Escolha B</span>
+                                <span class="choice-label">${stage.optionB}</span>
+                            </button>
+                        </div>
+                        <p style="text-align:center;margin-top:14px;font-size:0.75em;color:#4a3a20;font-family:var(--font-mono);">${playerName}, sua escolha define o destino...</p>
+                    `;
+
+                    // Add event listeners to choice buttons
+                    const btns = container.querySelectorAll('.choice-btn');
+                    btns.forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const choice = parseInt(this.getAttribute('data-choice'));
+                            makeChoice(choice);
+                        });
+                    });
+
+                    // Keyboard support: press A or B
+                    const keyHandler = function(e) {
+                        if (e.key === 'a' || e.key === 'A') {
+                            makeChoice(0);
+                            document.removeEventListener('keydown', keyHandler);
+                        } else if (e.key === 'b' || e.key === 'B') {
+                            makeChoice(1);
+                            document.removeEventListener('keydown', keyHandler);
+                        }
+                    };
+                    document.addEventListener('keydown', keyHandler);
+                    // Store handler reference for cleanup (simple approach: remove on next render)
+                    container._keyHandler = keyHandler;
+                }
+            }
+
+            function makeChoice(choice) {
+                // Remove any lingering key handler
+                if (container._keyHandler) {
+                    document.removeEventListener('keydown', container._keyHandler);
+                    container._keyHandler = null;
+                }
+
+                choices.push(choice);
+
+                if (choices.length >= TOTAL_STAGES) {
+                    // All choices made, go to final
+                    currentStage = 11;
+                    renderFinal();
+                } else {
+                    currentStage++;
+                    renderStage();
+                }
+
+                // Scroll to top of container
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function renderFinal() {
+                // Calculate final number (1 to 1024)
+                const binaryString = choices.join('');
+                const finalNumber = parseInt(binaryString, 2) + 1;
+
+                // Build final text from fragments
+                const fragments = [];
+                for (let i = 0; i < TOTAL_STAGES; i++) {
+                    fragments.push(finalFragments[i][choices[i]]);
+                }
+                const finalTextBody = fragments.join('\n\n');
+
+                // Add to discovered endings
+                const totalDiscovered = addDiscoveredEnding(finalNumber);
+
+                // Build choice summary tags
+                const choiceLabels = [
+                    ['Porta Esquerda', 'Porta Direita'],
+                    ['Confiar', 'Ignorar'],
+                    ['Espada', 'Amuleto'],
+                    ['Ponte', 'Túnel'],
+                    ['Ler Livro', 'Destruir Livro'],
+                    ['Salvar Criatura', 'Seguir em Frente'],
+                    ['Beber Fonte', 'Não Beber'],
+                    ['Enfrentar', 'Negociar'],
+                    ['Tocar Cristal', 'Quebrar Cristal'],
+                    ['Abrir Sarcófago', 'Deixar Fechado']
+                ];
+
+                let choiceTagsHTML = '';
+                for (let i = 0; i < TOTAL_STAGES; i++) {
+                    choiceTagsHTML +=
+                        `<span class="final-choice-tag">${i+1}. ${choiceLabels[i][choices[i]]}</span>`;
+                }
+
+                // Special message for edge cases
+                let specialMessage = '';
+                if (finalNumber === 1) {
+                    specialMessage =
+                        '<p style="color:#e0c878;text-align:center;margin-top:10px;">✨ <em>Você alcançou o Primeiro Destino — a pureza da jornada inicial.</em> ✨</p>';
+                } else if (finalNumber === 1024) {
+                    specialMessage =
+                        '<p style="color:#e0c878;text-align:center;margin-top:10px;">✨ <em>Você alcançou o Último Destino — a culminação de todas as ousadias.</em> ✨</p>';
+                }
+
+                container.innerHTML = `
+                    <div class="final-screen">
+                        <div class="title-area">
+                            <h1 class="game-title" style="font-size:1.6em;">O Templo dos Mil Destinos</h1>
+                        </div>
+                        <p class="final-subtitle">O DESTINO DE <strong>${escapeHTML(playerName)}</strong> FOI SELADO</p>
+                        <div class="final-number">Final #${finalNumber}</div>
+                        <p class="final-code">Código: [${binaryString}]</p>
+                        <div class="final-choices-summary">
+                            ${choiceTagsHTML}
+                        </div>
+                        <div class="final-text">
+                            <p><strong style="color:#c9a050;">📜 Crônica do Destino #${finalNumber}:</strong></p>
+                            ${finalTextBody.split('\n\n').map(p => `<p>${escapeHTML(p)}</p>`).join('')}
+                            ${specialMessage}
+                        </div>
+                        <p class="discovered-count">🗺️ Finais descobertos por você: <strong>${totalDiscovered}</strong> de 1.024</p>
+                        <button class="btn-restart" id="btnRestart">🔄 Iniciar Nova Jornada</button>
+                        <p style="margin-top:8px;font-size:0.65em;color:#4a3a20;">Cada jornada é única. Cada escolha tece um novo destino.</p>
+                    </div>
+                `;
+
+                document.getElementById('btnRestart').addEventListener('click', restartGame);
+
+                // Scroll to top
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function restartGame() {
+                // Remove key handler if any
+                if (container._keyHandler) {
+                    document.removeEventListener('keydown', container._keyHandler);
+                    container._keyHandler = null;
+                }
+                currentStage = 0;
+                choices = [];
+                playerName = '';
+                renderIntro();
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ==================== INIT ====================
+            renderIntro();
+
+            console.log('%c🗿 O Templo dos Mil Destinos %c— 1.024 finais possíveis',
+                'color:#c9a050;font-size:1.2em;', 'color:#8a7a60;');
+            console.log('%cCada combinação das 10 escolhas gera um texto final único.',
+                'color:#6a5a40;');
+            console.log('%cBoa jornada, explorador!', 'color:#9a8a6a;font-style:italic;');
+        })();
+    </script>
+</body>
+</html>
